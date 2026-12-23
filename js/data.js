@@ -12,9 +12,9 @@ window.PORTFOLIO_DATA = {
   hero: {
     name: "SUOS THEANSEA",
     role: "IT Supporter | Network Maintenance",
-    bio: "[Write a short 2-3 sentence introduction about your role, key expertise, and professional focus.]",
+    bio: "Hello! I’m an IT Supporter at the General Department of National Treasury. I specialize in software installation and providing tech support. I’m passionate about technology, web development, and cybersecurity.",
     // Set to e.g. "assets/profile.jpg" when ready; leave empty "" to display the avatar placeholder.
-    profileImage: "",
+    profileImage: "assets/profile.jpg",
     // Set to e.g. "assets/background.jpg" when ready; leave empty "" to use the default gradient background.
     backgroundImage: "assets/background.jpg",
     primaryActions: [
@@ -71,7 +71,7 @@ window.PORTFOLIO_DATA = {
       {
         label: "YouTube",
         iconClass: "fab fa-youtube",
-        href: "#placeholder-youtube",
+        href: "https://www.youtube.com/@SuosTheansea",
         external: true
       },
       {
@@ -94,7 +94,7 @@ window.PORTFOLIO_DATA = {
       id: "objective",
       type: "paragraph",
       title: "Career Objective",
-      text: "[Placeholder Career Objective: Describe your short-term and long-term career goals and how you want to contribute to an organization.]"
+      text: "To apply the IT knowledge and skills gained during my university studies to real-world challenges. I strive to gain hands-on experience, strengthen my technical abilities, and contribute to solving organizational IT problems. Additionally, I aim to grow professionally while earning an income to support my everyday life."
     },
     {
       id: "experience",
@@ -158,11 +158,14 @@ window.PORTFOLIO_DATA = {
       type: "list",
       title: "Technical Skills",
       items: [
-        "[Technical Skill Placeholder 1]",
-        "[Technical Skill Placeholder 2]",
-        "[Technical Skill Placeholder 3]",
-        "[Technical Skill Placeholder 4]",
-        "[Technical Skill Placeholder 5]"
+        "Windows Installation & Software Setup",
+        "Hardware Diagnostics & Repair",
+        "Printer Setup & Problem Solving",
+        "Microsoft Office (Word, Excel, PowerPoint)",
+        "Adobe Photoshop (Basic to Intermediate Design)",
+        "IT Support & Help Desk Assistance",
+        "Basic Command Line (CMD) Usage",
+        "Basic Router Configuration"
       ]
     },
     {
