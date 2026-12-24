@@ -172,9 +172,8 @@
 
     if (Array.isArray(hero.primaryActions) && hero.primaryActions.length) {
       const btns = createEl("div", "btns");
-      hero.primaryActions.forEach((action, index) => {
-        const cls = index === 0 ? "btn-primary" : "btn-primary btn-secondary";
-        btns.appendChild(createIconLink(action, cls));
+      hero.primaryActions.forEach((action) => {
+        btns.appendChild(createIconLink(action, "btn-primary"));
       });
       container.appendChild(btns);
     }
