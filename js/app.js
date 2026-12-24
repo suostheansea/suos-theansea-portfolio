@@ -1,6 +1,18 @@
 (function () {
   "use strict";
 
+  const SECTION_META = {
+    profile: { icon: "fas fa-user-tie", span: "cv-span-6" },
+    objective: { icon: "fas fa-bullseye", span: "cv-span-6" },
+    experience: { icon: "fas fa-briefcase", span: "cv-span-12" },
+    education: { icon: "fas fa-graduation-cap", span: "cv-span-6" },
+    certifications: { icon: "fas fa-award", span: "cv-span-6" },
+    "tech-skills": { icon: "fas fa-microchip", span: "cv-span-12" },
+    "soft-skills": { icon: "fas fa-users", span: "cv-span-6" },
+    interests: { icon: "fas fa-sparkles", span: "cv-span-6" },
+    languages: { icon: "fas fa-language", span: "cv-span-12" }
+  };
+
   /**
    * Create a DOM element with optional class name and text content.
    */
@@ -37,7 +49,8 @@
       link.appendChild(icon);
     }
 
-    link.appendChild(document.createTextNode(item.label || ""));
+    const labelSpan = createEl("span", "", item.label || "");
+    link.appendChild(labelSpan);
     return link;
   }
 
@@ -53,6 +66,62 @@
   }
 
   /**
+   * Render styled list variants based on section id.
+   */
+  function createStyledList(sectionId, items) {
+    if (sectionId === "tech-skills") {
+      const ul = createEl("ul", "skills-grid");
+      items.forEach((text) => {
+        const li = createEl("li");
+        const icon = createEl("i", "fas fa-circle-check");
+        icon.setAttribute("aria-hidden", "true");
+        li.appendChild(icon);
+        li.appendChild(createEl("span", "", text));
+        ul.appendChild(li);
+      });
+      return ul;
+    }
+
+    if (sectionId === "soft-skills") {
+      const ul = createEl("ul", "tags-list");
+      items.forEach((text) => {
+        const li = createEl("li");
+        const icon = createEl("i", "fas fa-check");
+        icon.setAttribute("aria-hidden", "true");
+        li.appendChild(icon);
+        li.appendChild(createEl("span", "", text));
+        ul.appendChild(li);
+      });
+      return ul;
+    }
+
+    if (sectionId === "interests") {
+      const ul = createEl("ul", "interests-list");
+      items.forEach((text) => {
+        const li = createEl("li");
+        const icon = createEl("i", "fas fa-star");
+        icon.setAttribute("aria-hidden", "true");
+        li.appendChild(icon);
+        li.appendChild(createEl("span", "", text));
+        ul.appendChild(li);
+      });
+      return ul;
+    }
+
+    return createBulletList(items);
+  }
+
+  /**
+   * Update navbar brand text from hero name.
+   */
+  function renderNavBrand(hero) {
+    const brandText = document.querySelector("#nav-brand .nav-brand-text");
+    if (brandText && hero && hero.name) {
+      brandText.textContent = hero.name;
+    }
+  }
+
+  /**
    * Render the Hero section from PORTFOLIO_DATA.hero.
    */
   function renderHero(hero) {
@@ -65,13 +134,15 @@
     }
 
     const avatarWrap = createEl("div", "profile-avatar-wrap");
+    const avatarInner = createEl("div", "profile-avatar-inner");
+
     const showPlaceholder = () => {
-      avatarWrap.innerHTML = "";
+      avatarInner.innerHTML = "";
       const placeholder = createEl("div", "profile-placeholder");
       const icon = createEl("i", "fas fa-user");
       icon.setAttribute("aria-hidden", "true");
       placeholder.appendChild(icon);
-      avatarWrap.appendChild(placeholder);
+      avatarInner.appendChild(placeholder);
     };
 
     if (hero.profileImage) {
@@ -79,25 +150,37 @@
       img.src = hero.profileImage;
       img.alt = hero.name || "Profile Photo";
       img.addEventListener("error", showPlaceholder);
-      avatarWrap.appendChild(img);
+      avatarInner.appendChild(img);
     } else {
       showPlaceholder();
     }
 
+    avatarWrap.appendChild(avatarInner);
     container.appendChild(avatarWrap);
     container.appendChild(createEl("h1", "", hero.name || ""));
-    container.appendChild(createEl("h3", "", hero.role || ""));
+
+    if (hero.role) {
+      const roleBadge = createEl("div", "hero-role-badge");
+      const roleIcon = createEl("i", "fas fa-laptop-code");
+      roleIcon.setAttribute("aria-hidden", "true");
+      roleBadge.appendChild(roleIcon);
+      roleBadge.appendChild(createEl("span", "", hero.role));
+      container.appendChild(roleBadge);
+    }
+
     container.appendChild(createEl("p", "home-bio", hero.bio || ""));
 
     if (Array.isArray(hero.primaryActions) && hero.primaryActions.length) {
       const btns = createEl("div", "btns");
-      hero.primaryActions.forEach((action) => {
-        btns.appendChild(createIconLink(action, "btn-primary"));
+      hero.primaryActions.forEach((action, index) => {
+        const cls = index === 0 ? "btn-primary" : "btn-primary btn-secondary";
+        btns.appendChild(createIconLink(action, cls));
       });
       container.appendChild(btns);
     }
 
     if (Array.isArray(hero.socialLinks) && hero.socialLinks.length) {
+      container.appendChild(createEl("div", "social-divider"));
       const social = createEl("div", "social");
       hero.socialLinks.forEach((item) => {
         social.appendChild(createIconLink(item, "social-link"));
@@ -122,7 +205,12 @@
           const block = createEl("div", section.detailClass || "work-details");
           block.appendChild(createEl("div", "detail-title", item.heading || ""));
           if (item.meta) {
-            block.appendChild(createEl("div", "detail-meta", item.meta));
+            const meta = createEl("div", "detail-meta");
+            const cal = createEl("i", "far fa-calendar");
+            cal.setAttribute("aria-hidden", "true");
+            meta.appendChild(cal);
+            meta.appendChild(createEl("span", "", item.meta));
+            block.appendChild(meta);
           }
           if (Array.isArray(item.bullets) && item.bullets.length) {
             block.appendChild(createBulletList(item.bullets));
@@ -139,7 +227,12 @@
           const block = createEl("div", "cert-item");
           block.appendChild(createEl("div", "detail-title", cert.name || ""));
           if (cert.issuer) {
-            block.appendChild(createEl("div", "detail-meta", cert.issuer));
+            const meta = createEl("div", "detail-meta");
+            const badgeIcon = createEl("i", "fas fa-building");
+            badgeIcon.setAttribute("aria-hidden", "true");
+            meta.appendChild(badgeIcon);
+            meta.appendChild(createEl("span", "", cert.issuer));
+            block.appendChild(meta);
           }
           if (cert.description) {
             block.appendChild(createEl("p", "cv-text", cert.description));
@@ -163,7 +256,7 @@
       }
 
       case "list": {
-        card.appendChild(createBulletList(section.items || []));
+        card.appendChild(createStyledList(section.id, section.items || []));
         break;
       }
 
@@ -171,11 +264,15 @@
         const list = createEl("div", "languages-list");
         (section.items || []).forEach((lang) => {
           const row = createEl("div", "language-item");
-          const label = `${lang.name || ""} : ${lang.levelText || ""}`;
-          row.appendChild(createEl("span", "language-label", label));
+          const percent = Math.max(0, Math.min(100, Number(lang.percent) || 0));
+          const label = `${lang.name || ""} — ${lang.levelText || ""}`;
+
+          const header = createEl("div", "language-header");
+          header.appendChild(createEl("span", "language-label", label));
+          header.appendChild(createEl("span", "language-percent", `${percent}%`));
+          row.appendChild(header);
 
           const bar = createEl("div", "skill-bar");
-          const percent = Math.max(0, Math.min(100, Number(lang.percent) || 0));
           bar.setAttribute("role", "progressbar");
           bar.setAttribute("aria-valuenow", String(percent));
           bar.setAttribute("aria-valuemin", "0");
@@ -199,19 +296,35 @@
   }
 
   /**
-   * Render all CV section cards into #cv.
+   * Render all CV section cards into #cv-grid.
    */
   function renderCvSections(sections) {
-    const cvContainer = document.getElementById("cv");
-    if (!cvContainer || !Array.isArray(sections)) return;
+    const cvGrid = document.getElementById("cv-grid") || document.getElementById("cv");
+    if (!cvGrid || !Array.isArray(sections)) return;
 
     sections.forEach((section) => {
-      const card = createEl("section", "cv-part hidden");
+      const meta = SECTION_META[section.id] || {
+        icon: "fas fa-layer-group",
+        span: "cv-span-12"
+      };
+      const iconClass =
+        section.id === "interests" ? "fas fa-heart" : meta.icon;
+
+      const card = createEl("section", `cv-part ${meta.span} hidden`);
       if (section.id) card.id = section.id;
 
-      card.appendChild(createEl("h2", "", section.title || ""));
+      const header = createEl("div", "cv-card-header");
+      const iconWrap = createEl("div", "cv-card-icon");
+      const iconEl = createEl("i", iconClass);
+      iconEl.setAttribute("aria-hidden", "true");
+      iconWrap.appendChild(iconEl);
+
+      header.appendChild(iconWrap);
+      header.appendChild(createEl("h2", "", section.title || ""));
+      card.appendChild(header);
+
       populateSectionCard(card, section);
-      cvContainer.appendChild(card);
+      cvGrid.appendChild(card);
     });
   }
 
@@ -222,7 +335,15 @@
     const container = document.getElementById("contact-container");
     if (!container || !contact) return;
 
+    container.appendChild(createEl("span", "contact-eyebrow", "Contact"));
     container.appendChild(createEl("h2", "", contact.title || "Get In Touch"));
+    container.appendChild(
+      createEl(
+        "p",
+        "contact-subtitle",
+        "Feel free to reach out directly via phone, email, or Telegram."
+      )
+    );
 
     if (Array.isArray(contact.links) && contact.links.length) {
       const linksWrap = createEl("div", "contact-links");
@@ -233,7 +354,12 @@
     }
 
     if (contact.location) {
-      container.appendChild(createEl("p", "contact-location", contact.location));
+      const loc = createEl("p", "contact-location");
+      const pin = createEl("i", "fas fa-location-dot");
+      pin.setAttribute("aria-hidden", "true");
+      loc.appendChild(pin);
+      loc.appendChild(createEl("span", "", contact.location));
+      container.appendChild(loc);
     }
   }
 
@@ -281,10 +407,101 @@
           }
         });
       },
-      { threshold: 0.12 }
+      { threshold: 0.1 }
     );
 
     cards.forEach((card) => observer.observe(card));
+  }
+
+  /**
+   * Mobile navigation toggle, scroll progress bar, active nav link, and back-to-top button.
+   */
+  function initNavigationAndScrollUI() {
+    const nav = document.getElementById("site-nav");
+    const navToggle = document.getElementById("nav-toggle");
+    const navMenu = document.getElementById("nav-menu");
+    const progressBar = document.getElementById("scroll-progress");
+    const backToTop = document.getElementById("back-to-top");
+    const navLinks = Array.from(document.querySelectorAll(".nav-link"));
+
+    const closeMenu = () => {
+      if (!navMenu || !navToggle) return;
+      navMenu.classList.remove("open");
+      navToggle.setAttribute("aria-expanded", "false");
+      const icon = navToggle.querySelector("i");
+      if (icon) icon.className = "fas fa-bars";
+    };
+
+    if (navToggle && navMenu) {
+      navToggle.addEventListener("click", () => {
+        const isOpen = navMenu.classList.toggle("open");
+        navToggle.setAttribute("aria-expanded", String(isOpen));
+        const icon = navToggle.querySelector("i");
+        if (icon) icon.className = isOpen ? "fas fa-xmark" : "fas fa-bars";
+      });
+
+      document.addEventListener("click", (event) => {
+        if (
+          navMenu.classList.contains("open") &&
+          !navMenu.contains(event.target) &&
+          !navToggle.contains(event.target)
+        ) {
+          closeMenu();
+        }
+      });
+
+      navLinks.forEach((link) => {
+        link.addEventListener("click", closeMenu);
+      });
+    }
+
+    if (backToTop) {
+      backToTop.addEventListener("click", () => {
+        window.scrollTo({ top: 0, behavior: "smooth" });
+      });
+    }
+
+    const trackedSections = navLinks
+      .map((link) => {
+        const id = (link.getAttribute("href") || "").replace("#", "");
+        const el = id ? document.getElementById(id) : null;
+        return el ? { link, el } : null;
+      })
+      .filter(Boolean);
+
+    const onScroll = () => {
+      const scrollY = window.scrollY || window.pageYOffset;
+      const docHeight =
+        document.documentElement.scrollHeight - window.innerHeight;
+
+      if (progressBar && docHeight > 0) {
+        const pct = Math.min(100, Math.max(0, (scrollY / docHeight) * 100));
+        progressBar.style.width = `${pct}%`;
+      }
+
+      if (nav) {
+        nav.classList.toggle("scrolled", scrollY > 40);
+      }
+
+      if (backToTop) {
+        backToTop.classList.toggle("visible", scrollY > 360);
+      }
+
+      if (trackedSections.length) {
+        const offset = scrollY + 140;
+        let current = trackedSections[0];
+        for (const item of trackedSections) {
+          if (item.el.offsetTop <= offset) {
+            current = item;
+          }
+        }
+        navLinks.forEach((l) => l.classList.remove("active"));
+        if (current) current.link.classList.add("active");
+      }
+    };
+
+    window.addEventListener("scroll", onScroll, { passive: true });
+    onScroll();
   }
 
   /**
@@ -325,12 +542,14 @@
       document.title = data.meta.pageTitle;
     }
 
+    renderNavBrand(data.hero);
     renderHero(data.hero);
     renderCvSections(data.cvSections);
     renderContact(data.contact);
     renderFooter(data.footer);
 
     initScrollReveal();
+    initNavigationAndScrollUI();
     initLinkBehavior();
   }
 
