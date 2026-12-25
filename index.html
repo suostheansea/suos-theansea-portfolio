@@ -2,9 +2,18 @@
 <html lang="en" data-theme="light">
 <head>
   <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <meta name="theme-color" content="#153470" />
+  <meta name="mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="THEANSEA" />
   <title>SUOS THEANSEA | IT Supporter</title>
+
+  <!-- PWA Manifest & Home Screen Icons -->
+  <link rel="manifest" href="manifest.webmanifest" />
+  <link rel="icon" type="image/png" href="assets/favicon.png" />
+  <link rel="apple-touch-icon" sizes="180x180" href="assets/icon-180.png" />
 
   <!-- Google Fonts: Plus Jakarta Sans + Noto Serif Khmer -->
   <link rel="preconnect" href="https://fonts.googleapis.com" />
@@ -49,6 +58,17 @@
       </nav>
 
       <div class="nav-tools">
+        <button
+          type="button"
+          class="nav-pill-btn nav-install-btn"
+          id="install-btn"
+          aria-label="Add to Home Screen"
+          title="ដាក់លើ Home Screen / Add to Home Screen"
+        >
+          <i class="fas fa-mobile-screen-button" aria-hidden="true"></i>
+          <span class="install-btn-label" data-i18n="install_short">App</span>
+        </button>
+
         <button
           type="button"
           class="nav-pill-btn nav-lang-btn"
@@ -126,6 +146,46 @@
   >
     <i class="fas fa-arrow-up" aria-hidden="true"></i>
   </button>
+
+  <!-- Add to Home Screen Guide Modal (for iOS Safari & manual install) -->
+  <div
+    class="install-modal-backdrop"
+    id="install-modal"
+    role="dialog"
+    aria-modal="true"
+    aria-labelledby="install-modal-title"
+    hidden
+  >
+    <div class="install-modal">
+      <button
+        type="button"
+        class="install-modal-close"
+        id="install-modal-close"
+        aria-label="Close"
+      >
+        <i class="fas fa-xmark" aria-hidden="true"></i>
+      </button>
+      <div class="install-modal-head">
+        <img src="assets/icon-180.png" alt="THEANSEA App Icon" class="install-modal-icon" />
+        <div>
+          <h3 id="install-modal-title" data-i18n="install_title">Add to Home Screen</h3>
+          <p data-i18n="install_sub">ដាក់ Portfolio នេះលើអេក្រង់ទូរសព្ទដើម្បីបើកដូច App</p>
+        </div>
+      </div>
+      <div class="install-steps">
+        <div class="install-step-box">
+          <strong><i class="fab fa-apple" aria-hidden="true"></i> iPhone (Safari)</strong>
+          <p>1. ចុចប៊ូតុង <strong>Share</strong> (<i class="fas fa-arrow-up-from-bracket" aria-hidden="true"></i>) នៅខាងក្រោម</p>
+          <p>2. ជ្រើសរើស <strong>Add to Home Screen</strong> រួចចុច <strong>Add</strong></p>
+        </div>
+        <div class="install-step-box">
+          <strong><i class="fab fa-android" aria-hidden="true"></i> Android (Chrome)</strong>
+          <p>1. ចុចប៊ូតុង <strong>⋮</strong> (ខាងលើស្ដាំ)</p>
+          <p>2. ជ្រើសរើស <strong>Add to Home screen</strong> ឬ <strong>Install app</strong></p>
+        </div>
+      </div>
+    </div>
+  </div>
 
   <!-- Data & Application Logic -->
   <script src="js/data.js"></script>

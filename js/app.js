@@ -28,7 +28,10 @@
       contact_subtitle: "Feel free to reach out directly via phone, email, or Telegram.",
       theme_light: "ថ្ងៃ",
       theme_dark: "យប់",
-      lang_btn: "A"
+      lang_btn: "A",
+      install_short: "App",
+      install_title: "Add to Home Screen",
+      install_sub: "Install this portfolio on your phone for one-tap app access"
     },
     km: {
       nav_home: "ទំព័រដើម",
@@ -44,7 +47,10 @@
       contact_subtitle: "អ្នកអាចទាក់ទងមកខ្ញុំដោយផ្ទាល់តាមទូរសព្ទ អ៊ីមែល ឬ Telegram។",
       theme_light: "ថ្ងៃ",
       theme_dark: "យប់",
-      lang_btn: "ខ្មែរ"
+      lang_btn: "ខ្មែរ",
+      install_short: "ដាក់ App",
+      install_title: "ដាក់លើ Home Screen",
+      install_sub: "ដាក់ Portfolio នេះលើអេក្រង់ទូរសព្ទដើម្បីបើកដូច App"
     }
   };
 
@@ -748,6 +754,75 @@
   }
 
   /**
+   * Register Service Worker and wire Add-to-Home-Screen install button & guide modal.
+   */
+  function initPwaInstall() {
+    if ("serviceWorker" in navigator && location.protocol !== "file:") {
+      navigator.serviceWorker.register("./sw.js").catch(() => {});
+    }
+
+    const installBtn = document.getElementById("install-btn");
+    const modal = document.getElementById("install-modal");
+    const closeBtn = document.getElementById("install-modal-close");
+    if (!installBtn) return;
+
+    const isStandalone =
+      window.matchMedia("(display-mode: standalone)").matches ||
+      window.navigator.standalone === true;
+
+    if (isStandalone) {
+      installBtn.hidden = true;
+      return;
+    }
+
+    let deferredPrompt = null;
+
+    window.addEventListener("beforeinstallprompt", (event) => {
+      event.preventDefault();
+      deferredPrompt = event;
+      installBtn.hidden = false;
+    });
+
+    window.addEventListener("appinstalled", () => {
+      deferredPrompt = null;
+      installBtn.hidden = true;
+      if (modal) modal.hidden = true;
+    });
+
+    const closeModal = () => {
+      if (modal) modal.hidden = true;
+    };
+
+    installBtn.addEventListener("click", async () => {
+      if (deferredPrompt) {
+        deferredPrompt.prompt();
+        try {
+          await deferredPrompt.userChoice;
+        } catch (_) {}
+        deferredPrompt = null;
+      } else if (modal) {
+        modal.hidden = false;
+      }
+    });
+
+    if (closeBtn) {
+      closeBtn.addEventListener("click", closeModal);
+    }
+
+    if (modal) {
+      modal.addEventListener("click", (event) => {
+        if (event.target === modal) closeModal();
+      });
+    }
+
+    document.addEventListener("keydown", (event) => {
+      if (event.key === "Escape" && modal && !modal.hidden) {
+        closeModal();
+      }
+    });
+  }
+
+  /**
    * Bootstrap application once DOM is ready.
    */
   function init() {
@@ -768,6 +843,7 @@
     initScrollReveal();
     initNavigationAndScrollUI();
     initLinkBehavior();
+    initPwaInstall();
   }
 
   document.addEventListener("DOMContentLoaded", init);

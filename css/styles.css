@@ -118,7 +118,8 @@ body {
   top: 0;
   left: 0;
   right: 0;
-  height: var(--nav-height);
+  min-height: var(--nav-height);
+  padding-top: env(safe-area-inset-top, 0px);
   z-index: 1000;
   background: var(--nav-bg);
   backdrop-filter: blur(14px);
@@ -133,7 +134,7 @@ body {
 
 .nav-inner {
   max-width: 1180px;
-  height: 100%;
+  height: var(--nav-height);
   margin: 0 auto;
   padding: 0 24px;
   display: flex;
@@ -251,6 +252,21 @@ body {
 .nav-theme-btn i {
   color: var(--gold-600);
   font-size: 0.86rem;
+}
+
+.nav-install-btn {
+  background: var(--blue-soft);
+  border-color: rgba(29, 78, 216, 0.22);
+  color: var(--blue-800);
+}
+
+[data-theme="dark"] .nav-install-btn {
+  color: var(--gold-400);
+  border-color: rgba(245, 207, 84, 0.3);
+}
+
+.nav-install-btn[hidden] {
+  display: none;
 }
 
 [data-theme="dark"] .nav-theme-btn i {
@@ -1127,9 +1143,117 @@ body {
   border-top: 2px solid var(--gold-400);
   color: rgba(219, 234, 254, 0.88);
   text-align: center;
-  padding: 18px 20px;
+  padding: 18px 20px calc(18px + env(safe-area-inset-bottom, 0px));
   font-size: 0.85rem;
   font-weight: 500;
+}
+
+/* =========================================================
+   Add to Home Screen Guide Modal
+   ========================================================= */
+.install-modal-backdrop {
+  position: fixed;
+  inset: 0;
+  background: rgba(6, 13, 31, 0.68);
+  backdrop-filter: blur(6px);
+  -webkit-backdrop-filter: blur(6px);
+  z-index: 1300;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+}
+
+.install-modal-backdrop[hidden] {
+  display: none;
+}
+
+.install-modal {
+  position: relative;
+  width: 100%;
+  max-width: 420px;
+  background: var(--bg-card);
+  color: var(--text-body);
+  border: 1px solid var(--border-card);
+  border-radius: 20px;
+  padding: 24px 22px;
+  box-shadow: 0 24px 56px rgba(0, 0, 0, 0.36);
+}
+
+.install-modal-close {
+  position: absolute;
+  top: 14px;
+  right: 14px;
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  border: 1px solid var(--border-card);
+  background: var(--bg-subtle);
+  color: var(--text-dark);
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.install-modal-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-bottom: 18px;
+  padding-right: 28px;
+}
+
+.install-modal-icon {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  box-shadow: 0 6px 16px rgba(15, 37, 82, 0.25);
+  flex-shrink: 0;
+}
+
+.install-modal-head h3 {
+  font-size: 1.06rem;
+  font-weight: 800;
+  color: var(--text-dark);
+  margin-bottom: 3px;
+}
+
+.install-modal-head p {
+  font-size: 0.82rem;
+  color: var(--text-muted);
+  line-height: 1.45;
+}
+
+.install-steps {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.install-step-box {
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: var(--bg-subtle);
+  border: 1px solid var(--border-card);
+  font-size: 0.84rem;
+  line-height: 1.6;
+}
+
+.install-step-box strong {
+  color: var(--text-dark);
+}
+
+.install-step-box > strong {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  margin-bottom: 5px;
+  color: var(--blue-700);
+}
+
+[data-theme="dark"] .install-step-box > strong {
+  color: var(--gold-400);
 }
 
 /* =========================================================
@@ -1303,6 +1427,15 @@ body {
   .nav-lang-btn {
     min-width: 34px;
     padding: 0 8px;
+  }
+
+  .install-btn-label {
+    display: none;
+  }
+
+  .nav-install-btn {
+    min-width: 34px;
+    padding: 0 9px;
   }
 
   .nav-toggle {
@@ -1563,7 +1696,7 @@ body {
   }
 
   .footer {
-    padding: 18px 16px 76px;
+    padding: 18px 16px calc(76px + env(safe-area-inset-bottom, 0px));
     font-size: 0.8rem;
   }
 }
