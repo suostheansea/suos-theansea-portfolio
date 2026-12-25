@@ -11,11 +11,21 @@ window.PORTFOLIO_DATA = {
 
   hero: {
     name: "SUOS THEANSEA",
-    role: "IT Supporter | Network Maintenance",
+    khmerName: "សួស ធឿនសៀ",
+    monogram: "ST",
+    brandSubtitle: "IT Supporter · AEU",
+    role: "IT Supporter · Network Maintenance",
+    tagline: "Software Installation · Tech Support · Network & Web Systems",
     bio: "Hello! I’m an IT Supporter at the General Department of National Treasury. I specialize in software installation and providing tech support. I’m passionate about technology, web development, and cybersecurity.",
-    // Set to e.g. "assets/profile.jpg" when ready; leave empty "" to display the avatar placeholder.
+    bioHighlight: "General Department of National Treasury",
+    highlights: [
+      { iconClass: "fas fa-briefcase", label: "GDNT", detail: "IT Supporter" },
+      { iconClass: "fas fa-graduation-cap", label: "AEU", detail: "Computer Science" },
+      { iconClass: "fas fa-location-dot", label: "Phnom Penh", detail: "Cambodia" }
+    ],
+    // Transparent portrait cutout for the split emerald hero; falls back to profileImage if missing.
+    profileCutout: "assets/profile-cutout.png",
     profileImage: "assets/profile.jpg",
-    // Set to e.g. "assets/background.jpg" when ready; leave empty "" to use the default gradient background.
     backgroundImage: "assets/background.jpg",
     primaryActions: [
       {
@@ -39,6 +49,13 @@ window.PORTFOLIO_DATA = {
     ],
     socialLinks: [
       {
+        label: "Certificate",
+        iconClass: "fas fa-award",
+        href: "#certifications",
+        external: false,
+        featured: true
+      },
+      {
         label: "Facebook Page",
         iconClass: "fab fa-facebook",
         href: "https://www.facebook.com/share/1KijxLFyyA/?mibextid=wwXIfr",
@@ -57,21 +74,15 @@ window.PORTFOLIO_DATA = {
         external: true
       },
       {
-        label: "Telegram",
-        iconClass: "fab fa-telegram-plane",
-        href: "https://t.me/Suos_Theansea",
-        external: true
-      },
-      {
-        label: "Certificate",
-        iconClass: "fas fa-certificate",
-        href: "#placeholder-cert",
-        external: true
-      },
-      {
         label: "YouTube",
         iconClass: "fab fa-youtube",
         href: "https://www.youtube.com/@SuosTheansea",
+        external: true
+      },
+      {
+        label: "Telegram",
+        iconClass: "fab fa-telegram-plane",
+        href: "https://t.me/Suos_Theansea",
         external: true
       },
       {

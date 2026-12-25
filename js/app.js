@@ -2,16 +2,68 @@
   "use strict";
 
   const SECTION_META = {
-    profile: { icon: "fas fa-user-tie", span: "cv-span-6" },
-    objective: { icon: "fas fa-bullseye", span: "cv-span-6" },
-    experience: { icon: "fas fa-briefcase", span: "cv-span-12" },
-    education: { icon: "fas fa-graduation-cap", span: "cv-span-6" },
-    certifications: { icon: "fas fa-award", span: "cv-span-6" },
-    "tech-skills": { icon: "fas fa-microchip", span: "cv-span-12" },
-    "soft-skills": { icon: "fas fa-users", span: "cv-span-6" },
-    interests: { icon: "fas fa-sparkles", span: "cv-span-6" },
-    languages: { icon: "fas fa-language", span: "cv-span-12" }
+    profile: { icon: "fas fa-user", span: "cv-span-6", kmTitle: "ប្រវត្តិសង្ខេប" },
+    objective: { icon: "fas fa-bullseye", span: "cv-span-6", kmTitle: "គោលបំណងអាជីព" },
+    experience: { icon: "fas fa-briefcase", span: "cv-span-12", kmTitle: "បទពិសោធន៍ការងារ" },
+    education: { icon: "fas fa-graduation-cap", span: "cv-span-6", kmTitle: "ការសិក្សា" },
+    certifications: { icon: "fas fa-award", span: "cv-span-6", kmTitle: "វិញ្ញាបនបត្រ" },
+    "tech-skills": { icon: "fas fa-microchip", span: "cv-span-12", kmTitle: "ជំនាញបច្ចេកទេស" },
+    "soft-skills": { icon: "fas fa-users", span: "cv-span-6", kmTitle: "ជំនាញទន់" },
+    interests: { icon: "fas fa-heart", span: "cv-span-6", kmTitle: "ចំណាប់អារម្មណ៍" },
+    languages: { icon: "fas fa-language", span: "cv-span-12", kmTitle: "ភាសា" }
   };
+
+  const UI_I18N = {
+    en: {
+      nav_home: "Home",
+      nav_profile: "Profile",
+      nav_experience: "Experience",
+      nav_education: "Education",
+      nav_certificates: "Certificates",
+      nav_skills: "Skills",
+      nav_contact: "Contact",
+      connect: "CONNECT",
+      contact_eyebrow: "Contact",
+      contact_title: "Get In Touch",
+      contact_subtitle: "Feel free to reach out directly via phone, email, or Telegram.",
+      theme_light: "ថ្ងៃ",
+      theme_dark: "យប់",
+      lang_btn: "A"
+    },
+    km: {
+      nav_home: "ទំព័រដើម",
+      nav_profile: "ប្រវត្តិសង្ខេប",
+      nav_experience: "បទពិសោធន៍",
+      nav_education: "ការសិក្សា",
+      nav_certificates: "វិញ្ញាបនបត្រ",
+      nav_skills: "ជំនាញ",
+      nav_contact: "ទំនាក់ទំនង",
+      connect: "ទំនាក់ទំនង",
+      contact_eyebrow: "ទំនាក់ទំនង",
+      contact_title: "ទំនាក់ទំនងមកខ្ញុំ",
+      contact_subtitle: "អ្នកអាចទាក់ទងមកខ្ញុំដោយផ្ទាល់តាមទូរសព្ទ អ៊ីមែល ឬ Telegram។",
+      theme_light: "ថ្ងៃ",
+      theme_dark: "យប់",
+      lang_btn: "ខ្មែរ"
+    }
+  };
+
+  const LOTUS_MANDALA_SVG = `
+    <svg class="hero-lotus-halo" viewBox="0 0 360 360" fill="none" aria-hidden="true">
+      <g stroke="currentColor" stroke-width="1.35" stroke-linejoin="round">
+        <path d="M180 28 C206 72, 232 106, 232 152 C232 192, 208 218, 180 218 C152 218, 128 192, 128 152 C128 106, 154 72, 180 28 Z" fill="rgba(167,232,132,0.06)"/>
+        <path d="M180 56 C198 92, 214 118, 214 152 C214 180, 198 198, 180 198 C162 198, 146 180, 146 152 C146 118, 162 92, 180 56 Z"/>
+        <path d="M134 140 C92 108, 52 114, 24 148 C58 168, 94 190, 134 196" fill="rgba(167,232,132,0.05)"/>
+        <path d="M226 140 C268 108, 308 114, 336 148 C302 168, 266 190, 226 196" fill="rgba(167,232,132,0.05)"/>
+        <path d="M138 198 C94 196, 56 220, 38 258 C78 258, 118 248, 152 224" fill="rgba(167,232,132,0.04)"/>
+        <path d="M222 198 C266 196, 304 220, 322 258 C282 258, 242 248, 208 224" fill="rgba(167,232,132,0.04)"/>
+        <path d="M148 96 C126 70, 96 66, 74 82 C92 102, 114 118, 136 126"/>
+        <path d="M212 96 C234 70, 264 66, 286 82 C268 102, 246 118, 224 126"/>
+        <circle cx="180" cy="158" r="76" stroke-dasharray="4 5" opacity="0.55"/>
+        <circle cx="180" cy="158" r="118" stroke-dasharray="2 7" opacity="0.35"/>
+      </g>
+    </svg>
+  `;
 
   /**
    * Create a DOM element with optional class name and text content.
@@ -49,8 +101,7 @@
       link.appendChild(icon);
     }
 
-    const labelSpan = createEl("span", "", item.label || "");
-    link.appendChild(labelSpan);
+    link.appendChild(createEl("span", "", item.label || ""));
     return link;
   }
 
@@ -112,79 +163,143 @@
   }
 
   /**
-   * Update navbar brand text from hero name.
+   * Build bio paragraph with optional highlighted organization phrase.
    */
-  function renderNavBrand(hero) {
-    const brandText = document.querySelector("#nav-brand .nav-brand-text");
-    if (brandText && hero && hero.name) {
-      brandText.textContent = hero.name;
+  function buildBioParagraph(bioText, highlightPhrase) {
+    const p = createEl("p", "home-bio");
+    if (!bioText) return p;
+
+    if (highlightPhrase && bioText.includes(highlightPhrase)) {
+      const idx = bioText.indexOf(highlightPhrase);
+      p.appendChild(document.createTextNode(bioText.slice(0, idx)));
+      p.appendChild(createEl("span", "bio-highlight", highlightPhrase));
+      p.appendChild(
+        document.createTextNode(bioText.slice(idx + highlightPhrase.length))
+      );
+    } else {
+      p.textContent = bioText;
     }
+    return p;
   }
 
   /**
-   * Render the Hero section from PORTFOLIO_DATA.hero.
+   * Render top navbar brand info.
+   */
+  function renderNavBrand(hero) {
+    if (!hero) return;
+    const mono = document.getElementById("nav-monogram");
+    const nameEl = document.getElementById("nav-brand-name");
+    const subEl = document.getElementById("nav-brand-sub");
+
+    if (mono && hero.monogram) mono.textContent = hero.monogram;
+    if (nameEl && hero.name) nameEl.textContent = hero.name;
+    if (subEl && hero.brandSubtitle) subEl.textContent = hero.brandSubtitle;
+  }
+
+  /**
+   * Render the 2-column Royal Emerald Khmer Hero section.
    */
   function renderHero(hero) {
-    const homeSection = document.getElementById("home");
     const container = document.getElementById("hero-container");
-    if (!homeSection || !container || !hero) return;
+    if (!container || !hero) return;
 
-    if (hero.backgroundImage) {
-      homeSection.style.backgroundImage = `url("${hero.backgroundImage}")`;
-    }
+    const grid = createEl("div", "hero-grid");
+    const left = createEl("div", "hero-left");
+    const right = createEl("div", "hero-right");
 
-    const avatarWrap = createEl("div", "profile-avatar-wrap");
-    const avatarInner = createEl("div", "profile-avatar-inner");
-
-    const showPlaceholder = () => {
-      avatarInner.innerHTML = "";
-      const placeholder = createEl("div", "profile-placeholder");
-      const icon = createEl("i", "fas fa-user");
-      icon.setAttribute("aria-hidden", "true");
-      placeholder.appendChild(icon);
-      avatarInner.appendChild(placeholder);
-    };
-
-    if (hero.profileImage) {
-      const img = createEl("img", "profile-img");
-      img.src = hero.profileImage;
-      img.alt = hero.name || "Profile Photo";
-      img.addEventListener("error", showPlaceholder);
-      avatarInner.appendChild(img);
-    } else {
-      showPlaceholder();
-    }
-
-    avatarWrap.appendChild(avatarInner);
-    container.appendChild(avatarWrap);
-    container.appendChild(createEl("h1", "", hero.name || ""));
-
+    // Top Meta Row: Role Pill + Khmer Name Ornament
+    const topMeta = createEl("div", "hero-top-meta");
     if (hero.role) {
-      const roleBadge = createEl("div", "hero-role-badge");
-      const roleIcon = createEl("i", "fas fa-laptop-code");
-      roleIcon.setAttribute("aria-hidden", "true");
-      roleBadge.appendChild(roleIcon);
-      roleBadge.appendChild(createEl("span", "", hero.role));
-      container.appendChild(roleBadge);
+      const rolePill = createEl("span", "hero-role-pill");
+      rolePill.appendChild(createEl("span", "hero-role-dot"));
+      rolePill.appendChild(createEl("span", "", hero.role));
+      topMeta.appendChild(rolePill);
+    }
+    if (hero.khmerName) {
+      const kh = createEl("span", "hero-khmer-name");
+      kh.appendChild(createEl("span", "", "❖"));
+      kh.appendChild(createEl("span", "", hero.khmerName));
+      topMeta.appendChild(kh);
+    }
+    left.appendChild(topMeta);
+
+    // Name, Gold Tagline, Bio
+    left.appendChild(createEl("h1", "", hero.name || ""));
+    if (hero.tagline) {
+      left.appendChild(createEl("p", "hero-tagline", hero.tagline));
+    }
+    left.appendChild(buildBioParagraph(hero.bio, hero.bioHighlight));
+
+    // Highlight Badges Row
+    if (Array.isArray(hero.highlights) && hero.highlights.length) {
+      const hlWrap = createEl("div", "hero-highlights");
+      hero.highlights.forEach((item) => {
+        const chip = createEl("span", "highlight-chip");
+        if (item.iconClass) {
+          const ic = createEl("i", item.iconClass);
+          ic.setAttribute("aria-hidden", "true");
+          chip.appendChild(ic);
+        }
+        chip.appendChild(createEl("strong", "", item.label || ""));
+        if (item.detail) {
+          chip.appendChild(createEl("span", "highlight-sep", "·"));
+          chip.appendChild(createEl("span", "", item.detail));
+        }
+        hlWrap.appendChild(chip);
+      });
+      left.appendChild(hlWrap);
     }
 
-    container.appendChild(createEl("p", "home-bio", hero.bio || ""));
-
+    // CTA Action Buttons
     if (Array.isArray(hero.primaryActions) && hero.primaryActions.length) {
       const btns = createEl("div", "btns");
-      hero.primaryActions.forEach((action) => {
-        btns.appendChild(createIconLink(action, "btn-primary"));
+      hero.primaryActions.forEach((action, index) => {
+        const cls = index === 0 ? "btn-primary" : "btn-primary btn-secondary";
+        btns.appendChild(createIconLink(action, cls));
       });
-      container.appendChild(btns);
+      left.appendChild(btns);
     }
 
+    // Right Column: Radiant Lotus Halo + Portrait Cutout
+    right.innerHTML = LOTUS_MANDALA_SVG;
+    const portraitWrap = createEl("div", "hero-portrait-wrap");
+    const portraitSrc = hero.profileCutout || hero.profileImage;
+
+    if (portraitSrc) {
+      const img = createEl(
+        "img",
+        hero.profileCutout ? "hero-portrait-img" : "hero-portrait-fallback"
+      );
+      img.src = portraitSrc;
+      img.alt = hero.name || "Profile Portrait";
+      img.addEventListener("error", () => {
+        if (hero.profileImage && img.src.indexOf(hero.profileImage) === -1) {
+          img.className = "hero-portrait-fallback";
+          img.src = hero.profileImage;
+        }
+      });
+      portraitWrap.appendChild(img);
+    }
+    right.appendChild(portraitWrap);
+
+    grid.appendChild(left);
+    grid.appendChild(right);
+    container.appendChild(grid);
+
+    // Bottom Connect Strip
     if (Array.isArray(hero.socialLinks) && hero.socialLinks.length) {
-      container.appendChild(createEl("div", "social-divider"));
+      const connectBar = createEl("div", "hero-connect-bar");
+      const connectLabel = createEl("span", "connect-label", "CONNECT");
+      connectLabel.dataset.i18n = "connect";
+      connectBar.appendChild(connectLabel);
+
       const social = createEl("div", "social");
       hero.socialLinks.forEach((item) => {
-        social.appendChild(createIconLink(item, "social-link"));
+        const cls = item.featured ? "social-link featured" : "social-link";
+        social.appendChild(createIconLink(item, cls));
       });
-      container.appendChild(social);
+      connectBar.appendChild(social);
+      container.appendChild(connectBar);
     }
   }
 
@@ -304,22 +419,28 @@
     sections.forEach((section) => {
       const meta = SECTION_META[section.id] || {
         icon: "fas fa-layer-group",
-        span: "cv-span-12"
+        span: "cv-span-12",
+        kmTitle: section.title || ""
       };
-      const iconClass =
-        section.id === "interests" ? "fas fa-heart" : meta.icon;
 
       const card = createEl("section", `cv-part ${meta.span} hidden`);
       if (section.id) card.id = section.id;
 
       const header = createEl("div", "cv-card-header");
       const iconWrap = createEl("div", "cv-card-icon");
-      const iconEl = createEl("i", iconClass);
+      const iconEl = createEl("i", meta.icon);
       iconEl.setAttribute("aria-hidden", "true");
       iconWrap.appendChild(iconEl);
 
+      const titleWrap = createEl("div", "cv-card-title-wrap");
+      const h2 = createEl("h2", "", section.title || "");
+      h2.dataset.enTitle = section.title || "";
+      h2.dataset.kmTitle = meta.kmTitle || section.title || "";
+      titleWrap.appendChild(h2);
+      titleWrap.appendChild(createEl("span", "cv-title-accent"));
+
       header.appendChild(iconWrap);
-      header.appendChild(createEl("h2", "", section.title || ""));
+      header.appendChild(titleWrap);
       card.appendChild(header);
 
       populateSectionCard(card, section);
@@ -334,15 +455,21 @@
     const container = document.getElementById("contact-container");
     if (!container || !contact) return;
 
-    container.appendChild(createEl("span", "contact-eyebrow", "Contact"));
-    container.appendChild(createEl("h2", "", contact.title || "Get In Touch"));
-    container.appendChild(
-      createEl(
-        "p",
-        "contact-subtitle",
-        "Feel free to reach out directly via phone, email, or Telegram."
-      )
+    const eyebrow = createEl("span", "contact-eyebrow", "Contact");
+    eyebrow.dataset.i18n = "contact_eyebrow";
+    container.appendChild(eyebrow);
+
+    const heading = createEl("h2", "", contact.title || "Get In Touch");
+    heading.dataset.i18n = "contact_title";
+    container.appendChild(heading);
+
+    const sub = createEl(
+      "p",
+      "contact-subtitle",
+      "Feel free to reach out directly via phone, email, or Telegram."
     );
+    sub.dataset.i18n = "contact_subtitle";
+    container.appendChild(sub);
 
     if (Array.isArray(contact.links) && contact.links.length) {
       const linksWrap = createEl("div", "contact-links");
@@ -406,10 +533,85 @@
           }
         });
       },
-      { threshold: 0.1 }
+      { threshold: 0.08 }
     );
 
     cards.forEach((card) => observer.observe(card));
+  }
+
+  /**
+   * Light/Dark theme toggle and EN/KM UI language toggle with localStorage persistence.
+   */
+  function initThemeAndLanguage() {
+    const html = document.documentElement;
+    const themeBtn = document.getElementById("theme-toggle");
+    const themeIcon = document.getElementById("theme-toggle-icon");
+    const themeLabel = document.getElementById("theme-toggle-label");
+    const langBtn = document.getElementById("lang-toggle");
+    const langLabel = document.getElementById("lang-toggle-label");
+
+    let currentTheme = "light";
+    let currentLang = "en";
+
+    try {
+      const savedTheme = localStorage.getItem("portfolio_theme");
+      const savedLang = localStorage.getItem("portfolio_lang");
+      if (savedTheme === "dark" || savedTheme === "light") currentTheme = savedTheme;
+      if (savedLang === "km" || savedLang === "en") currentLang = savedLang;
+    } catch (_) {}
+
+    const applyTheme = (theme) => {
+      currentTheme = theme;
+      html.setAttribute("data-theme", theme);
+      const dict = UI_I18N[currentLang] || UI_I18N.en;
+      if (themeIcon) {
+        themeIcon.className = theme === "dark" ? "fas fa-moon" : "fas fa-sun";
+      }
+      if (themeLabel) {
+        themeLabel.textContent = theme === "dark" ? dict.theme_dark : dict.theme_light;
+      }
+      try {
+        localStorage.setItem("portfolio_theme", theme);
+      } catch (_) {}
+    };
+
+    const applyLang = (lang) => {
+      currentLang = lang;
+      html.lang = lang === "km" ? "km" : "en";
+      const dict = UI_I18N[lang] || UI_I18N.en;
+
+      document.querySelectorAll("[data-i18n]").forEach((el) => {
+        const key = el.dataset.i18n;
+        if (dict[key]) el.textContent = dict[key];
+      });
+
+      document.querySelectorAll(".cv-part h2[data-en-title]").forEach((h2) => {
+        h2.textContent = lang === "km" ? h2.dataset.kmTitle : h2.dataset.enTitle;
+      });
+
+      if (langLabel) langLabel.textContent = dict.lang_btn;
+      if (themeLabel) {
+        themeLabel.textContent = currentTheme === "dark" ? dict.theme_dark : dict.theme_light;
+      }
+      try {
+        localStorage.setItem("portfolio_lang", lang);
+      } catch (_) {}
+    };
+
+    if (themeBtn) {
+      themeBtn.addEventListener("click", () => {
+        applyTheme(currentTheme === "dark" ? "light" : "dark");
+      });
+    }
+
+    if (langBtn) {
+      langBtn.addEventListener("click", () => {
+        applyLang(currentLang === "en" ? "km" : "en");
+      });
+    }
+
+    applyTheme(currentTheme);
+    applyLang(currentLang);
   }
 
   /**
@@ -479,25 +681,40 @@
       }
 
       if (nav) {
-        nav.classList.toggle("scrolled", scrollY > 40);
+        nav.classList.toggle("scrolled", scrollY > 12);
       }
 
       if (backToTop) {
-        backToTop.classList.toggle("visible", scrollY > 360);
+        backToTop.classList.toggle("visible", scrollY > 560);
       }
 
       if (trackedSections.length) {
-        const offset = scrollY + 140;
+        const atBottom =
+          docHeight > 0 && scrollY >= docHeight - 28;
         let current = trackedSections[0];
-        for (const item of trackedSections) {
-          if (item.el.offsetTop <= offset) {
-            current = item;
+
+        if (atBottom) {
+          current = trackedSections[trackedSections.length - 1];
+        } else {
+          const offset = scrollY + 150;
+          for (const item of trackedSections) {
+            const top = item.el.getBoundingClientRect().top + scrollY;
+            if (top <= offset) {
+              current = item;
+            }
           }
         }
         navLinks.forEach((l) => l.classList.remove("active"));
         if (current) current.link.classList.add("active");
       }
     };
+
+    navLinks.forEach((link) => {
+      link.addEventListener("click", () => {
+        navLinks.forEach((l) => l.classList.remove("active"));
+        link.classList.add("active");
+      });
+    });
 
     window.addEventListener("scroll", onScroll, { passive: true });
     onScroll();
@@ -547,6 +764,7 @@
     renderContact(data.contact);
     renderFooter(data.footer);
 
+    initThemeAndLanguage();
     initScrollReveal();
     initNavigationAndScrollUI();
     initLinkBehavior();
