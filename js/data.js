@@ -11,7 +11,7 @@ window.PORTFOLIO_DATA = {
 
   hero: {
     name: "SUOS THEANSEA",
-    khmerName: "សួស ធឿនសៀ",
+    khmerName: "សួស ធៀនសៀ",
     monogram: "ST",
     brandSubtitle: "IT Supporter · AEU",
     role: "IT Supporter · Network Maintenance",
